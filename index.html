@@ -3,13 +3,13 @@ html,body{margin:0;height:100%;background:#7a4420;color:#fff;font:17px/1.6 -appl
 const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));let key=location.hash.slice(1);try{key?localStorage.k=key:key=localStorage.k||''}catch{}
 const stop=s=>{$('t').textContent=s;$('b').hidden=false};
 const clear=async(s,u,k)=>{s=un(s);u=un(u);let out='';for(let i=0;i*32<u.length;i++){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...k,...s,i])));u.slice(i*32,i*32+32).forEach((x,j)=>out+=String.fromCharCode(x^h[j]))}return out};
-async function open_(){$('b').hidden=$('h').hidden=true;$('t').textContent='여는 중';if(!key)return stop('주소 끝의 열쇠가 빠졌어요\n클로드가 준 링크로 열어 주세요');let home='';
- try{const g=await fetch('http://127.0.0.1:4795/'+key+'/ping',{signal:AbortSignal.timeout(1500)});if(g.ok)return location.replace('http://127.0.0.1:4795/'+key+'/')}catch{}
+async function open_(far){$('b').hidden=$('h').hidden=true;$('t').textContent='여는 중';$('b').textContent='다시 열기';$('b').far=0;if(!key)return stop('주소 끝의 열쇠가 빠졌어요\n클로드가 준 링크로 열어 주세요');let home='';
  try{let r=await fetch('https://api.github.com/repos/SsuddI/kkochi-board/contents/where.json?ref=where',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!r.ok)r=await fetch('https://raw.githubusercontent.com/SsuddI/kkochi-board/where/where.json?'+Date.now());const w=await r.json(),k=new TextEncoder().encode(key);
   if(w.l){home=await clear(w.ls,w.l,k);if(!/^http:\/\/(192\.168|10\.\d+|172\.\d+)\.\d+\.\d+:4795$/.test(home))home=''}
   if(home){$('h').href=home+'/'+key+'/';$('h').hidden=false}
   const out=await clear(w.s,w.u,k);if(!/^https:\/\/[a-z0-9.-]+\.(trycloudflare\.com|lhr\.life)$/.test(out))return stop('열쇠가 맞지 않아요');
+  if(home&&!far&&/lhr\.life$/.test(out)){$('b').far=1;$('b').textContent='밖에서 열기 (많이 느림)';return stop('어디서 여나요?')}
   const c=new AbortController,t=setTimeout(()=>c.abort(),15000);const g=await fetch(out+'/'+key+'/ping',{signal:c.signal});clearTimeout(t);if(!g.ok)throw 0;
   const f=document.createElement('iframe');f.title='꼬치 결재판';f.src=out+'/'+key+'/';document.querySelector('iframe')?.remove();$('m').hidden=true;document.body.append(f)}
  catch{if(home){$('h').href=home+'/'+key+'/';$('h').hidden=false;stop('바깥 길이 막혔어요\n집 와이파이면 아래를 누르면 열려요')}else stop('맥에 닿지 않아요\n맥이 켜져 있는지 보고, 방금 켰으면 1분 뒤에 다시 열어 주세요')}}
-addEventListener('message',e=>{const f=document.querySelector('iframe');if(f&&e.source===f.contentWindow&&e.data==='kk-lost'){f.remove();$('m').hidden=false;open_()}});$('b').onclick=open_;open_()</script></body></html>
+addEventListener('message',e=>{const f=document.querySelector('iframe');if(f&&e.source===f.contentWindow&&e.data==='kk-lost'){f.remove();$('m').hidden=false;open_()}});$('b').onclick=()=>open_($('b').far);open_()</script></body></html>
