@@ -3,7 +3,7 @@ html,body{margin:0;height:100%;background:#7a4420;color:#fff;font:17px/1.6 -appl
 const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));let key=location.hash.slice(1);try{key?localStorage.k=key:key=localStorage.k||''}catch{}
 const stop=s=>{$('t').textContent=s;$('b').hidden=false};
 async function open_(){$('b').hidden=true;$('t').textContent='여는 중';if(!key)return stop('주소 끝의 열쇠가 빠졌어요\n클로드가 준 링크로 열어 주세요');
- try{const r=await fetch('https://api.github.com/repos/SsuddI/kkochi-board/contents/where.json?ref=where',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!r.ok)throw 0;const w=await r.json(),salt=un(w.s),u=un(w.u),k=new TextEncoder().encode(key);let out='';
+ try{let r=await fetch('https://api.github.com/repos/SsuddI/kkochi-board/contents/where.json?ref=where',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!r.ok)r=await fetch('https://raw.githubusercontent.com/SsuddI/kkochi-board/where/where.json?'+Date.now());const w=await r.json(),salt=un(w.s),u=un(w.u),k=new TextEncoder().encode(key);let out='';
   for(let i=0;i*32<u.length;i++){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...k,...salt,i])));u.slice(i*32,i*32+32).forEach((x,j)=>out+=String.fromCharCode(x^h[j]))}
   if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(out))return stop('열쇠가 맞지 않아요');
   const c=new AbortController,t=setTimeout(()=>c.abort(),15000);const g=await fetch(out+'/'+key+'/ping',{signal:c.signal});clearTimeout(t);if(!g.ok)throw 0;
