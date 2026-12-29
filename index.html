@@ -4,6 +4,7 @@ const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCod
 const stop=s=>{$('t').textContent=s;$('b').hidden=false};
 const clear=async(s,u,k)=>{s=un(s);u=un(u);let out='';for(let i=0;i*32<u.length;i++){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...k,...s,i])));u.slice(i*32,i*32+32).forEach((x,j)=>out+=String.fromCharCode(x^h[j]))}return out};
 async function open_(){$('b').hidden=$('h').hidden=true;$('t').textContent='여는 중';if(!key)return stop('주소 끝의 열쇠가 빠졌어요\n클로드가 준 링크로 열어 주세요');let home='';
+ try{const g=await fetch('http://127.0.0.1:4795/'+key+'/ping',{signal:AbortSignal.timeout(1500)});if(g.ok)return location.replace('http://127.0.0.1:4795/'+key+'/')}catch{}
  try{let r=await fetch('https://api.github.com/repos/SsuddI/kkochi-board/contents/where.json?ref=where',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!r.ok)r=await fetch('https://raw.githubusercontent.com/SsuddI/kkochi-board/where/where.json?'+Date.now());const w=await r.json(),k=new TextEncoder().encode(key);
   if(w.l){home=await clear(w.ls,w.l,k);if(!/^http:\/\/(192\.168|10\.\d+|172\.\d+)\.\d+\.\d+:4795$/.test(home))home=''}
   if(home){$('h').href=home+'/'+key+'/';$('h').hidden=false}
